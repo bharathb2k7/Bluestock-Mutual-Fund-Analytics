@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.log
+
+# Dataset files and database
+data/raw/
+data/processed/
+data/db/*.db
