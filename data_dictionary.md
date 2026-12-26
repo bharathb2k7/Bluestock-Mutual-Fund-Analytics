@@ -1,204 +1,137 @@
-# Bluestock Mutual Fund Analytics Platform
-# Database Data Dictionary
+# Bluestock Mutual Fund Data Dictionary
 
-## Table: `dim_date`
+## dim_fund
 
-**Total records:** 1331
+| Table    | Column             | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                         |
+|:---------|:-------------------|:------------|:-----------|:--------------|:--------------|:------------------------------------|
+| dim_fund | amfi_code          | TEXT        | No         | Yes           | -             | Unique AMFI mutual fund scheme code |
+| dim_fund | fund_house         | TEXT        | Yes        | No            | -             | Asset management company name       |
+| dim_fund | scheme_name        | TEXT        | Yes        | No            | -             | Mutual fund scheme name             |
+| dim_fund | category           | TEXT        | Yes        | No            | -             | Mutual fund investment category     |
+| dim_fund | sub_category       | TEXT        | Yes        | No            | -             | Detailed fund classification        |
+| dim_fund | plan               | TEXT        | Yes        | No            | -             | Direct or regular investment plan   |
+| dim_fund | launch_date        | TEXT        | Yes        | No            | -             | Scheme launch date                  |
+| dim_fund | benchmark          | TEXT        | Yes        | No            | -             | Reference benchmark index           |
+| dim_fund | expense_ratio_pct  | REAL        | Yes        | No            | -             | Annual expense ratio in percent     |
+| dim_fund | exit_load_pct      | REAL        | Yes        | No            | -             | Applicable exit load percentage     |
+| dim_fund | min_sip_amount     | INTEGER     | Yes        | No            | -             | Minimum SIP investment amount       |
+| dim_fund | min_lumpsum_amount | INTEGER     | Yes        | No            | -             | Minimum lump sum investment         |
+| dim_fund | fund_manager       | TEXT        | Yes        | No            | -             | Fund manager name                   |
+| dim_fund | risk_category      | TEXT        | Yes        | No            | -             | Scheme risk classification          |
+| dim_fund | sebi_category_code | TEXT        | Yes        | No            | -             | SEBI fund category code             |
 
-| Column | Data Type | Primary Key |
-|---|---|---|
-| date | TEXT | Yes |
-| year | INTEGER | No |
-| month | INTEGER | No |
-| day | INTEGER | No |
+## fact_nav
 
----
+| Table    | Column          | Data Type   | Nullable   | Primary Key   | Foreign Key        | Description                         |
+|:---------|:----------------|:------------|:-----------|:--------------|:-------------------|:------------------------------------|
+| fact_nav | date            | TIMESTAMP   | No         | Yes           | -                  | Observation date                    |
+| fact_nav | amfi_code       | TEXT        | No         | Yes           | dim_fund.amfi_code | Unique AMFI mutual fund scheme code |
+| fact_nav | nav             | REAL        | Yes        | No            | -                  | Net asset value per unit            |
+| fact_nav | is_observed_nav | INTEGER     | Yes        | No            | -                  | Actual NAV observation indicator    |
+| fact_nav | daily_return    | REAL        | Yes        | No            | -                  | Daily NAV return as a decimal       |
 
-## Table: `dim_fund`
+## fact_performance
 
-**Total records:** 40
+| Table            | Column               | Data Type   | Nullable   | Primary Key   | Foreign Key        | Description                                 |
+|:-----------------|:---------------------|:------------|:-----------|:--------------|:-------------------|:--------------------------------------------|
+| fact_performance | amfi_code            | TEXT        | No         | Yes           | dim_fund.amfi_code | Unique AMFI mutual fund scheme code         |
+| fact_performance | scheme_name          | TEXT        | Yes        | No            | -                  | Mutual fund scheme name                     |
+| fact_performance | fund_house           | TEXT        | Yes        | No            | -                  | Asset management company name               |
+| fact_performance | category             | TEXT        | Yes        | No            | -                  | Mutual fund investment category             |
+| fact_performance | plan                 | TEXT        | Yes        | No            | -                  | Direct or regular investment plan           |
+| fact_performance | return_1yr_pct       | REAL        | Yes        | No            | -                  | One-year return percentage                  |
+| fact_performance | return_3yr_pct       | REAL        | Yes        | No            | -                  | Three-year return percentage                |
+| fact_performance | return_5yr_pct       | REAL        | Yes        | No            | -                  | Five-year return percentage                 |
+| fact_performance | benchmark_3yr_pct    | REAL        | Yes        | No            | -                  | Three-year benchmark return                 |
+| fact_performance | alpha                | REAL        | Yes        | No            | -                  | Reported risk-adjusted excess performance   |
+| fact_performance | beta                 | REAL        | Yes        | No            | -                  | Sensitivity to benchmark movements          |
+| fact_performance | sharpe_ratio         | REAL        | Yes        | No            | -                  | Risk-adjusted return using total volatility |
+| fact_performance | sortino_ratio        | REAL        | Yes        | No            | -                  | Risk-adjusted return using downside risk    |
+| fact_performance | std_dev_ann_pct      | REAL        | Yes        | No            | -                  | Annualized standard deviation percentage    |
+| fact_performance | max_drawdown_pct     | REAL        | Yes        | No            | -                  | Maximum peak-to-trough decline percentage   |
+| fact_performance | aum_crore            | INTEGER     | Yes        | No            | -                  | Assets under management in crore            |
+| fact_performance | expense_ratio_pct    | REAL        | Yes        | No            | -                  | Annual expense ratio in percent             |
+| fact_performance | morningstar_rating   | INTEGER     | Yes        | No            | -                  | Morningstar fund rating                     |
+| fact_performance | risk_grade           | TEXT        | Yes        | No            | -                  | Reported fund risk grade                    |
+| fact_performance | negative_sharpe_flag | INTEGER     | Yes        | No            | -                  | Indicator of negative Sharpe ratio          |
 
-| Column | Data Type | Primary Key |
-|---|---|---|
-| amfi_code | INTEGER | Yes |
-| fund_house | TEXT | No |
-| scheme_name | TEXT | No |
-| category | TEXT | No |
-| sub_category | TEXT | No |
-| plan | TEXT | No |
-| launch_date | TEXT | No |
-| benchmark | TEXT | No |
-| expense_ratio_pct | REAL | No |
-| exit_load_pct | REAL | No |
-| min_sip_amount | REAL | No |
-| min_lumpsum_amount | REAL | No |
-| fund_manager | TEXT | No |
-| risk_category | TEXT | No |
-| sebi_category_code | TEXT | No |
+## fact_aum
 
----
+| Table    | Column         | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                           |
+|:---------|:---------------|:------------|:-----------|:--------------|:--------------|:--------------------------------------|
+| fact_aum | date           | TEXT        | No         | Yes           | -             | Observation date                      |
+| fact_aum | fund_house     | TEXT        | No         | Yes           | -             | Asset management company name         |
+| fact_aum | aum_lakh_crore | REAL        | Yes        | No            | -             | Assets under management in lakh crore |
+| fact_aum | aum_crore      | INTEGER     | Yes        | No            | -             | Assets under management in crore      |
+| fact_aum | num_schemes    | INTEGER     | Yes        | No            | -             | Number of mutual fund schemes         |
 
-## Table: `dim_fund_house`
+## fact_sip
 
-**Total records:** 10
+| Table    | Column                    | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                      |
+|:---------|:--------------------------|:------------|:-----------|:--------------|:--------------|:---------------------------------|
+| fact_sip | month                     | TEXT        | No         | Yes           | -             | Monthly reporting period         |
+| fact_sip | sip_inflow_crore          | INTEGER     | Yes        | No            | -             | Monthly SIP inflows in crore     |
+| fact_sip | active_sip_accounts_crore | REAL        | Yes        | No            | -             | Active SIP accounts in crore     |
+| fact_sip | new_sip_accounts_lakh     | REAL        | Yes        | No            | -             | New SIP accounts in lakh         |
+| fact_sip | sip_aum_lakh_crore        | REAL        | Yes        | No            | -             | SIP assets in lakh crore         |
+| fact_sip | yoy_growth_pct            | REAL        | Yes        | No            | -             | Year-over-year growth percentage |
 
-| Column | Data Type | Primary Key |
-|---|---|---|
-| fund_house | TEXT | Yes |
+## fact_category_inflows
 
----
+| Table                 | Column           | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                     |
+|:----------------------|:-----------------|:------------|:-----------|:--------------|:--------------|:--------------------------------|
+| fact_category_inflows | month            | TEXT        | No         | Yes           | -             | Monthly reporting period        |
+| fact_category_inflows | category         | TEXT        | No         | Yes           | -             | Mutual fund investment category |
+| fact_category_inflows | net_inflow_crore | REAL        | Yes        | No            | -             | Net investment inflow in crore  |
 
-## Table: `fact_aum`
+## fact_folios
 
-**Total records:** 90
+| Table       | Column              | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                    |
+|:------------|:--------------------|:------------|:-----------|:--------------|:--------------|:-------------------------------|
+| fact_folios | month               | TEXT        | No         | Yes           | -             | Monthly reporting period       |
+| fact_folios | total_folios_crore  | REAL        | Yes        | No            | -             | Total investor folios in crore |
+| fact_folios | equity_folios_crore | REAL        | Yes        | No            | -             | Equity fund folios in crore    |
+| fact_folios | debt_folios_crore   | REAL        | Yes        | No            | -             | Debt fund folios in crore      |
+| fact_folios | hybrid_folios_crore | REAL        | Yes        | No            | -             | Hybrid fund folios in crore    |
+| fact_folios | others_folios_crore | REAL        | Yes        | No            | -             | Other fund folios in crore     |
 
-| Column | Data Type | Primary Key |
-|---|---|---|
-| date | TEXT | Yes |
-| fund_house | TEXT | Yes |
-| aum_lakh_crore | REAL | No |
-| aum_crore | REAL | No |
-| num_schemes | INTEGER | No |
+## fact_holdings
 
----
+| Table         | Column            | Data Type   | Nullable   | Primary Key   | Foreign Key        | Description                         |
+|:--------------|:------------------|:------------|:-----------|:--------------|:-------------------|:------------------------------------|
+| fact_holdings | amfi_code         | TEXT        | No         | Yes           | dim_fund.amfi_code | Unique AMFI mutual fund scheme code |
+| fact_holdings | stock_symbol      | TEXT        | No         | Yes           | -                  | Stock trading symbol                |
+| fact_holdings | stock_name        | TEXT        | Yes        | No            | -                  | Company or stock name               |
+| fact_holdings | sector            | TEXT        | Yes        | No            | -                  | Industry sector                     |
+| fact_holdings | weight_pct        | REAL        | Yes        | No            | -                  | Portfolio allocation percentage     |
+| fact_holdings | market_value_cr   | REAL        | Yes        | No            | -                  | Holding market value in crore       |
+| fact_holdings | current_price_inr | REAL        | Yes        | No            | -                  | Stock price in Indian rupees        |
+| fact_holdings | portfolio_date    | TEXT        | No         | Yes           | -                  | Portfolio reporting date            |
 
-## Table: `fact_benchmark`
+## fact_benchmark
 
-**Total records:** 8050
+| Table          | Column      | Data Type   | Nullable   | Primary Key   | Foreign Key   | Description                   |
+|:---------------|:------------|:------------|:-----------|:--------------|:--------------|:------------------------------|
+| fact_benchmark | date        | TEXT        | No         | Yes           | -             | Observation date              |
+| fact_benchmark | index_name  | TEXT        | No         | Yes           | -             | Benchmark index name          |
+| fact_benchmark | close_value | REAL        | Yes        | No            | -             | Benchmark closing index value |
 
-| Column | Data Type | Primary Key |
-|---|---|---|
-| date | TEXT | Yes |
-| index_name | TEXT | Yes |
-| close_value | REAL | No |
+## fact_transactions
 
----
-
-## Table: `fact_category_inflows`
-
-**Total records:** 144
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| month | TEXT | Yes |
-| category | TEXT | Yes |
-| net_inflow_crore | REAL | No |
-
----
-
-## Table: `fact_folios`
-
-**Total records:** 21
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| month | TEXT | Yes |
-| total_folios_crore | REAL | No |
-| equity_folios_crore | REAL | No |
-| debt_folios_crore | REAL | No |
-| hybrid_folios_crore | REAL | No |
-| others_folios_crore | REAL | No |
-
----
-
-## Table: `fact_holdings`
-
-**Total records:** 322
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| amfi_code | INTEGER | Yes |
-| stock_symbol | TEXT | Yes |
-| stock_name | TEXT | No |
-| sector | TEXT | No |
-| weight_pct | REAL | No |
-| market_value_cr | REAL | No |
-| current_price_inr | REAL | No |
-| portfolio_date | TEXT | Yes |
-
----
-
-## Table: `fact_nav`
-
-**Total records:** 46000
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| amfi_code | INTEGER | Yes |
-| date | TEXT | Yes |
-| nav | REAL | No |
-| daily_return | REAL | No |
-
----
-
-## Table: `fact_performance`
-
-**Total records:** 40
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| amfi_code | INTEGER | Yes |
-| scheme_name | TEXT | No |
-| fund_house | TEXT | No |
-| category | TEXT | No |
-| plan | TEXT | No |
-| return_1yr_pct | REAL | No |
-| return_3yr_pct | REAL | No |
-| return_5yr_pct | REAL | No |
-| benchmark_3yr_pct | REAL | No |
-| alpha | REAL | No |
-| beta | REAL | No |
-| sharpe_ratio | REAL | No |
-| sortino_ratio | REAL | No |
-| std_dev_ann_pct | REAL | No |
-| max_drawdown_pct | REAL | No |
-| aum_crore | REAL | No |
-| expense_ratio_pct | REAL | No |
-| morningstar_rating | REAL | No |
-| risk_grade | TEXT | No |
-
----
-
-## Table: `fact_sip_inflows`
-
-**Total records:** 48
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| month | TEXT | Yes |
-| sip_inflow_crore | REAL | No |
-| active_sip_accounts_crore | REAL | No |
-| new_sip_accounts_lakh | REAL | No |
-| sip_aum_lakh_crore | REAL | No |
-| yoy_growth_pct | REAL | No |
-
----
-
-## Table: `fact_transactions`
-
-**Total records:** 32778
-
-| Column | Data Type | Primary Key |
-|---|---|---|
-| transaction_id | INTEGER | Yes |
-| investor_id | TEXT | No |
-| transaction_date | TEXT | No |
-| amfi_code | INTEGER | No |
-| transaction_type | TEXT | No |
-| amount_inr | REAL | No |
-| state | TEXT | No |
-| city | TEXT | No |
-| city_tier | TEXT | No |
-| age_group | TEXT | No |
-| gender | TEXT | No |
-| annual_income_lakh | REAL | No |
-| payment_mode | TEXT | No |
-| kyc_status | TEXT | No |
-| fund_house | TEXT | No |
-| scheme_name | TEXT | No |
-| category | TEXT | No |
-| sub_category | TEXT | No |
-| plan | TEXT | No |
-
----
+| Table             | Column             | Data Type   | Nullable   | Primary Key   | Foreign Key        | Description                             |
+|:------------------|:-------------------|:------------|:-----------|:--------------|:-------------------|:----------------------------------------|
+| fact_transactions | transaction_id     | INTEGER     | No         | Yes           | -                  | Generated unique transaction identifier |
+| fact_transactions | investor_id        | TEXT        | Yes        | No            | -                  | Investor identifier                     |
+| fact_transactions | transaction_date   | TIMESTAMP   | Yes        | No            | -                  | Date of investment transaction          |
+| fact_transactions | amfi_code          | TEXT        | Yes        | No            | dim_fund.amfi_code | Unique AMFI mutual fund scheme code     |
+| fact_transactions | transaction_type   | TEXT        | Yes        | No            | -                  | Type of investment transaction          |
+| fact_transactions | amount_inr         | INTEGER     | Yes        | No            | -                  | Transaction amount in Indian rupees     |
+| fact_transactions | state              | TEXT        | Yes        | No            | -                  | Investor state                          |
+| fact_transactions | city               | TEXT        | Yes        | No            | -                  | Investor city                           |
+| fact_transactions | city_tier          | TEXT        | Yes        | No            | -                  | City classification tier                |
+| fact_transactions | age_group          | TEXT        | Yes        | No            | -                  | Investor age category                   |
+| fact_transactions | gender             | TEXT        | Yes        | No            | -                  | Recorded investor gender                |
+| fact_transactions | annual_income_lakh | REAL        | Yes        | No            | -                  | Annual income in lakh rupees            |
+| fact_transactions | payment_mode       | TEXT        | Yes        | No            | -                  | Transaction payment method              |
+| fact_transactions | kyc_status         | TEXT        | Yes        | No            | -                  | Know Your Customer verification status  |
 

@@ -1,10 +1,9 @@
+backups/
+*.bak
 __pycache__/
 .ipynb_checkpoints/
-.env
 *.pyc
-*.log
-
-# Dataset files and database
-data/raw/
-data/processed/
-data/db/*.db
+.env
+*.db-journal
+*.db-wal
+*.db-shm
