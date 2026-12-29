@@ -76,28 +76,64 @@ def recommend_funds(metrics, profile, top_n=5):
     ).head(top_n)
 
 
+# RISK_GRADE_EXTENSION
+
+def recommend_by_risk_grade(data, risk_appetite):
+
+    profile = risk_appetite.strip().lower()
+
+    if profile not in ["low", "moderate", "high"]:
+        raise ValueError("Choose Low, Moderate or High")
+
+    selected = data[
+        data["risk_grade"].str.lower() == profile
+    ]
+
+    return selected.sort_values(
+        ["sharpe_ratio", "amfi_code"],
+        ascending=[False, True]
+    ).head(3)[[
+        "amfi_code",
+        "scheme_name",
+        "risk_grade",
+        "sharpe_ratio"
+    ]]
+
 
 if __name__ == "__main__":
 
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--risk",
+        choices=["Low", "Moderate", "High"]
+    )
+
+    args = parser.parse_args()
+
     project = Path(__file__).resolve().parents[1]
 
-    metrics = pd.read_csv(
-        project / "reports/fund_performance_metrics.csv"
+    data = pd.read_csv(
+        project / "data/processed/clean_performance.csv"
+    )
+
+    profiles = (
+        [args.risk] if args.risk
+        else ["Low", "Moderate", "High"]
     )
 
     results = pd.concat([
-        recommend_funds(metrics, profile, 5)
-
-        for profile in [
-            "conservative",
-            "moderate",
-            "aggressive"
-        ]
+        recommend_by_risk_grade(data, profile)
+        for profile in profiles
     ], ignore_index=True)
 
-    results.to_csv(
-        project / "reports/fund_recommendations.csv",
-        index=False
-    )
+    print(results.to_string(index=False))
 
-    print("Recommendations generated:", len(results))
+    if args.risk is None:
+        results.to_csv(
+            project / "reports/risk_grade_recommendations.csv",
+            index=False
+        )
+
+    print("Risk-grade recommendation completed")
